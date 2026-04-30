@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rekana — Business health, shared.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Geist+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #080809;
+  --surface:   #0f0f11;
+  --surface2:  #141417;
+  --border:    rgba(255,255,255,0.07);
+  --border2:   rgba(255,255,255,0.12);
+  --text:      #ECEAF4;
+  --muted:     #5a5870;
+  --muted2:    #7a7890;
+  --green:     #22c984;
+  --green-dim: rgba(34,201,132,0.08);
+  --green-glow:rgba(34,201,132,0.18);
+  --red:       #f05252;
+  --syne:      'Syne', sans-serif;
+  --mono:      'Geist Mono', monospace;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-weight: 300;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ── NOISE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.025;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  border-bottom: 1px solid var(--border);
+  background: rgba(8,8,9,0.85);
+  backdrop-filter: blur(20px);
+}
+.nav-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 60px;
+  max-width: 1200px; margin: 0 auto; padding: 0 48px;
+}
+.nav-logo {
+  font-family: var(--syne);
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  text-decoration: none;
+  display: flex; align-items: center; gap: 6px;
+}
+.nav-logo .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: pulse-dot 2.5s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%,100% { opacity:1; box-shadow: 0 0 8px var(--green); }
+  50% { opacity:0.5; box-shadow: 0 0 14px var(--green); }
+}
+.nav-links { display: flex; gap: 36px; align-items: center; }
+.nav-links a {
+  font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--muted); text-decoration: none; transition: color 0.15s;
+}
+.nav-links a:hover { color: var(--text); }
+.nav-cta {
+  font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--bg) !important;
+  background: var(--green);
+  padding: 9px 20px; text-decoration: none;
+  border-radius: 2px;
+  transition: all 0.2s;
+  font-weight: 400;
+}
+.nav-cta:hover { background: #1fb876; box-shadow: 0 0 20px var(--green-glow); }
+
+/* ── LAYOUT ── */
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 48px; position: relative; z-index: 1; }
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 140px 0 80px;
+  position: relative;
+  border-bottom: 1px solid var(--border);
+}
+
+/* glow orb */
+.hero::after {
+  content: '';
+  position: absolute;
+  top: 20%; left: 50%; transform: translateX(-20%);
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(34,201,132,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: 80px;
+  align-items: center;
+}
+
+.hero-eyebrow {
+  font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--green); margin-bottom: 28px;
+  display: flex; align-items: center; gap: 12px;
+  opacity: 0; animation: fadeup 0.8s ease 0.1s forwards;
+}
+.hero-eyebrow::before {
+  content: ''; width: 28px; height: 1px; background: var(--green);
+}
+
+.hero-title {
+  font-family: var(--syne);
+  font-weight: 800;
+  font-size: clamp(44px, 5.5vw, 76px);
+  line-height: 1.0;
+  letter-spacing: -0.04em;
+  color: var(--text);
+  margin-bottom: 28px;
+  opacity: 0; animation: fadeup 0.8s ease 0.2s forwards;
+}
+.hero-title .line2 { color: var(--muted2); }
+.hero-title .accent { color: var(--green); }
+
+.hero-desc {
+  font-size: 14px; line-height: 1.85; color: var(--muted2);
+  max-width: 420px; margin-bottom: 44px;
+  opacity: 0; animation: fadeup 0.8s ease 0.3s forwards;
+}
+
+.hero-actions {
+  display: flex; gap: 14px; align-items: center;
+  opacity: 0; animation: fadeup 0.8s ease 0.4s forwards;
+}
+.btn-primary {
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--bg);
+  background: var(--green); border: none; padding: 14px 32px;
+  text-decoration: none; border-radius: 2px; cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-primary:hover { background: #1fb876; box-shadow: 0 0 30px var(--green-glow); transform: translateY(-1px); }
+.btn-ghost {
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--muted2);
+  border: 1px solid var(--border2); padding: 14px 24px;
+  text-decoration: none; border-radius: 2px;
+  transition: all 0.2s;
+}
+.btn-ghost:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+
+/* ── HERO CARD ── */
+.hero-card {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 8px;
+  overflow: hidden;
+  opacity: 0; animation: fadeup 0.8s ease 0.35s forwards;
+  position: relative;
+}
+.hero-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--green), transparent);
+}
+.hcard-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.hcard-title { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.hcard-badge {
+  font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--green); background: var(--green-dim);
+  border: 1px solid rgba(34,201,132,0.2);
+  padding: 2px 8px; border-radius: 2px;
+}
+.hcard-body { padding: 20px; }
+.hcard-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.hkpi {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 14px;
+}
+.hkpi-label { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.hkpi-val {
+  font-family: var(--syne); font-weight: 700;
+  font-size: 22px; letter-spacing: -0.02em; color: var(--text);
+  margin-bottom: 2px;
+}
+.hkpi-change { font-size: 10px; }
+.up { color: var(--green); }
+.dn { color: var(--red); }
+
+/* mini chart */
+.mini-chart { border: 1px solid var(--border); border-radius: 4px; padding: 12px; margin-bottom: 12px; }
+.mini-chart-label { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.mini-chart svg { display: block; width: 100%; }
+
+/* liability rows */
+.hliability { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border: 1px solid var(--border); border-radius: 4px; margin-bottom: 6px; background: var(--surface2); }
+.hliability:last-child { margin-bottom: 0; }
+.hl-name { font-size: 11px; color: var(--muted2); }
+.hl-amt { font-size: 12px; color: var(--text); font-family: var(--syne); font-weight: 600; }
+.hl-badge { font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 7px; border-radius: 2px; border: 1px solid; }
+.hl-active { color: var(--green); border-color: rgba(34,201,132,0.3); background: var(--green-dim); }
+.hl-overdue { color: var(--red); border-color: rgba(240,82,82,0.3); background: rgba(240,82,82,0.06); }
+
+@keyframes fadeup {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── TICKER ── */
+.ticker {
+  border-bottom: 1px solid var(--border);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  padding: 12px 0; overflow: hidden;
+}
+.ticker-track {
+  display: flex; width: max-content;
+  animation: ticker 30s linear infinite;
+}
+.ticker-item {
+  font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--muted); padding: 0 40px;
+  display: flex; align-items: center; gap: 40px; white-space: nowrap;
+}
+.ticker-item .sep { color: var(--green); opacity: 0.6; }
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ── SECTIONS ── */
+.section { padding: 100px 0; border-bottom: 1px solid var(--border); }
+
+.section-tag {
+  font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--green); margin-bottom: 20px;
+  display: flex; align-items: center; gap: 10px;
+}
+.section-tag::before { content: ''; width: 20px; height: 1px; background: var(--green); }
+
+.section-title {
+  font-family: var(--syne); font-weight: 800;
+  font-size: clamp(30px, 3.5vw, 48px);
+  letter-spacing: -0.03em; line-height: 1.05;
+  color: var(--text); margin-bottom: 16px;
+}
+.section-title .dim { color: var(--muted2); }
+
+.section-sub {
+  font-size: 14px; color: var(--muted2); line-height: 1.8;
+  max-width: 500px; margin-bottom: 56px;
+}
+
+/* ── STEPS ── */
+.steps {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 1px; background: var(--border);
+  border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
+}
+.step {
+  background: var(--surface);
+  padding: 36px 30px;
+  position: relative;
+  transition: background 0.2s;
+}
+.step:hover { background: var(--surface2); }
+.step::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--green), transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+.step:hover::before { opacity: 1; }
+.step-num {
+  font-size: 10px; letter-spacing: 0.12em; color: var(--green);
+  margin-bottom: 28px;
+  font-family: var(--mono);
+}
+.step-icon {
+  width: 40px; height: 40px;
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 20px;
+  background: var(--surface2);
+}
+.step-icon svg { width: 18px; height: 18px; stroke: var(--green); fill: none; stroke-width: 1.4; }
+.step-title {
+  font-family: var(--syne); font-weight: 700;
+  font-size: 18px; letter-spacing: -0.02em; color: var(--text);
+  margin-bottom: 10px;
+}
+.step-desc { font-size: 13px; line-height: 1.75; color: var(--muted2); }
+
+/* ── FEATURES ── */
+.features {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 1px; background: var(--border);
+  border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
+}
+.feat {
+  background: var(--surface); padding: 32px 28px;
+  transition: background 0.2s; position: relative; overflow: hidden;
+}
+.feat:hover { background: var(--surface2); }
+.feat-glow {
+  position: absolute; bottom: -40px; right: -40px;
+  width: 120px; height: 120px;
+  background: radial-gradient(circle, var(--green-glow) 0%, transparent 70%);
+  opacity: 0; transition: opacity 0.3s;
+  pointer-events: none;
+}
+.feat:hover .feat-glow { opacity: 1; }
+.feat-tag {
+  font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--green); margin-bottom: 16px;
+}
+.feat-title {
+  font-family: var(--syne); font-weight: 700;
+  font-size: 17px; letter-spacing: -0.02em; color: var(--text);
+  margin-bottom: 10px;
+}
+.feat-desc { font-size: 12px; line-height: 1.75; color: var(--muted2); }
+
+/* ── ROLES ── */
+.roles {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 1px; background: var(--border);
+  border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
+}
+.role-card {
+  background: var(--surface); padding: 48px 44px;
+  position: relative; overflow: hidden;
+}
+.role-card.investor { background: var(--surface2); }
+.role-stripe {
+  position: absolute; top: 0; left: 0; width: 2px; bottom: 0;
+  background: linear-gradient(to bottom, var(--green), transparent);
+}
+.role-eyebrow {
+  font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 16px;
+}
+.role-title {
+  font-family: var(--syne); font-weight: 800;
+  font-size: 28px; letter-spacing: -0.03em; line-height: 1.1;
+  color: var(--text); margin-bottom: 32px;
+}
+.role-title .g { color: var(--green); }
+.role-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.role-list li {
+  font-size: 13px; color: var(--muted2);
+  padding-left: 18px; position: relative; line-height: 1.6;
+}
+.role-list li::before {
+  content: '→'; position: absolute; left: 0;
+  color: var(--green); font-size: 11px;
+}
+
+/* ── METRICS STRIP ── */
+.metrics {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 1px; background: var(--border);
+  border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
+}
+.metric { background: var(--surface); padding: 36px 28px; }
+.metric-val {
+  font-family: var(--syne); font-weight: 800;
+  font-size: 44px; letter-spacing: -0.04em; color: var(--text);
+  margin-bottom: 6px; line-height: 1;
+}
+.metric-val .g { color: var(--green); }
+.metric-label { font-size: 11px; letter-spacing: 0.06em; color: var(--muted); }
+.metric-desc { font-size: 12px; color: var(--muted2); margin-top: 6px; }
+
+/* ── CTA ── */
+.cta-section { padding: 120px 0; }
+.cta-box {
+  border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden;
+  background: var(--surface);
+  position: relative;
+}
+.cta-box::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--green) 50%, transparent 100%);
+}
+.cta-glow {
+  position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
+  width: 500px; height: 300px;
+  background: radial-gradient(ellipse, rgba(34,201,132,0.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+.cta-inner {
+  padding: 80px 72px;
+  display: grid; grid-template-columns: 1fr auto;
+  gap: 60px; align-items: center;
+  position: relative; z-index: 1;
+}
+.cta-title {
+  font-family: var(--syne); font-weight: 800;
+  font-size: clamp(30px, 3.5vw, 48px);
+  letter-spacing: -0.03em; line-height: 1.05;
+  color: var(--text); margin-bottom: 14px;
+}
+.cta-title .g { color: var(--green); }
+.cta-desc { font-size: 14px; color: var(--muted2); line-height: 1.8; max-width: 460px; }
+.cta-right { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; flex-shrink: 0; }
+.cta-note { font-size: 11px; color: var(--muted); text-align: right; }
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 40px 0;
+  position: relative; z-index: 1;
+}
+.footer-inner {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.footer-logo {
+  font-family: var(--syne); font-weight: 800;
+  font-size: 18px; letter-spacing: -0.03em; color: var(--text);
+  display: flex; align-items: center; gap: 6px;
+}
+.footer-logo .dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--green); box-shadow: 0 0 6px var(--green);
+}
+.footer-copy { font-size: 11px; color: var(--muted); letter-spacing: 0.04em; }
+.footer-links { display: flex; gap: 24px; }
+.footer-links a { font-size: 11px; color: var(--muted); text-decoration: none; transition: color 0.15s; }
+.footer-links a:hover { color: var(--text); }
+
+/* ── SCROLL REVEAL ── */
+.reveal {
+  opacity: 0; transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 2px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .wrap { padding: 0 24px; }
+  .nav-inner { padding: 0 24px; }
+  .nav-links { display: none; }
+  .hero-grid { grid-template-columns: 1fr; gap: 48px; }
+  .hero { min-height: auto; padding: 120px 0 60px; }
+  .steps, .features { grid-template-columns: 1fr; }
+  .roles { grid-template-columns: 1fr; }
+  .metrics { grid-template-columns: 1fr 1fr; }
+  .cta-inner { grid-template-columns: 1fr; padding: 40px 32px; }
+  .cta-right { align-items: flex-start; }
+  .footer-inner { flex-direction: column; gap: 20px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <span class="dot"></span>rekana
+    </a>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#roles">For you</a>
+      <a href="#" class="nav-cta">Early Access</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div class="hero-left">
+        <div class="hero-eyebrow">Business transparency platform</div>
+        <h1 class="hero-title">
+          Your investors<br>
+          <span class="line2">deserve to</span><br>
+          <span class="accent">see the truth.</span>
+        </h1>
+        <p class="hero-desc">Rekana gives Indonesian business owners a structured way to share financial health with investors — and gives investors a real-time dashboard they can actually trust.</p>
+        <div class="hero-actions">
+          <a href="#" class="btn-primary">Request early access</a>
+          <a href="#how" class="btn-ghost">See how it works</a>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-card">
+          <div class="hcard-header">
+            <span class="hcard-title">Investor dashboard</span>
+            <span class="hcard-badge">● Live</span>
+          </div>
+          <div class="hcard-body">
+            <div class="hcard-kpis">
+              <div class="hkpi">
+                <div class="hkpi-label">Revenue</div>
+                <div class="hkpi-val">184M</div>
+                <div class="hkpi-change up">↑ 12% MoM</div>
+              </div>
+              <div class="hkpi">
+                <div class="hkpi-label">Cash</div>
+                <div class="hkpi-val">42M</div>
+                <div class="hkpi-change dn">↓ 8% MoM</div>
+              </div>
+              <div class="hkpi">
+                <div class="hkpi-label">Your equity</div>
+                <div class="hkpi-val">15%</div>
+                <div class="hkpi-change" style="color:var(--muted2)">4 co-investors</div>
+              </div>
+              <div class="hkpi">
+                <div class="hkpi-label">Open flags</div>
+                <div class="hkpi-val" style="color:var(--red)">1</div>
+                <div class="hkpi-change" style="color:var(--muted2)">high severity</div>
+              </div>
+            </div>
+            <div class="mini-chart">
+              <div class="mini-chart-label">Revenue — 6 months</div>
+              <svg viewBox="0 0 340 60" preserveAspectRatio="none" height="60">
+                <!-- grid -->
+                <line x1="0" y1="15" x2="340" y2="15" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+                <line x1="0" y1="30" x2="340" y2="30" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+                <line x1="0" y1="45" x2="340" y2="45" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+                <!-- area fill -->
+                <defs>
+                  <linearGradient id="areafill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#22c984" stop-opacity="0.15"/>
+                    <stop offset="100%" stop-color="#22c984" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <polygon points="0,50 60,44 120,46 180,34 240,24 300,14 340,8 340,60 0,60" fill="url(#areafill)"/>
+                <!-- line -->
+                <polyline points="0,50 60,44 120,46 180,34 240,24 300,14 340,8" fill="none" stroke="#22c984" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+                <circle cx="340" cy="8" r="3" fill="#22c984"/>
+                <circle cx="340" cy="8" r="6" fill="none" stroke="#22c984" stroke-opacity="0.3" stroke-width="1"/>
+              </svg>
+            </div>
+            <div class="hliability">
+              <div class="hl-name">BRI — Working capital</div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="hl-amt">Rp 50M</div>
+                <span class="hl-badge hl-active">Active</span>
+              </div>
+            </div>
+            <div class="hliability">
+              <div class="hl-name">Supplier — overdue 14d</div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="hl-amt">Rp 8M</div>
+                <span class="hl-badge hl-overdue">Overdue</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span class="ticker-item">Financial snapshot <span class="sep">·</span></span>
+    <span class="ticker-item">Liability tracking <span class="sep">·</span></span>
+    <span class="ticker-item">Investor dashboard <span class="sep">·</span></span>
+    <span class="ticker-item">Operational flags <span class="sep">·</span></span>
+    <span class="ticker-item">Real-time visibility <span class="sep">·</span></span>
+    <span class="ticker-item">Equity summary <span class="sep">·</span></span>
+    <span class="ticker-item">Push notifications <span class="sep">·</span></span>
+    <span class="ticker-item">Role-based access <span class="sep">·</span></span>
+    <span class="ticker-item">Financial snapshot <span class="sep">·</span></span>
+    <span class="ticker-item">Liability tracking <span class="sep">·</span></span>
+    <span class="ticker-item">Investor dashboard <span class="sep">·</span></span>
+    <span class="ticker-item">Operational flags <span class="sep">·</span></span>
+    <span class="ticker-item">Real-time visibility <span class="sep">·</span></span>
+    <span class="ticker-item">Equity summary <span class="sep">·</span></span>
+    <span class="ticker-item">Push notifications <span class="sep">·</span></span>
+    <span class="ticker-item">Role-based access <span class="sep">·</span></span>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <div class="wrap">
+    <div class="section-tag reveal">01 — How it works</div>
+    <h2 class="section-title reveal">Three steps to <span class="dim">complete</span> clarity.</h2>
+    <p class="section-sub reveal">No spreadsheets. No phone calls. No surprises. Just a clean, shared view of your business.</p>
+    <div class="steps reveal">
+      <div class="step">
+        <div class="step-num">01 /</div>
+        <div class="step-icon">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+        </div>
+        <div class="step-title">Register your company</div>
+        <div class="step-desc">Set up your PT profile with legal details, NPWP, and ownership structure. Invite investors by email with a single link.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">02 /</div>
+        <div class="step-icon">
+          <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <div class="step-title">Post monthly updates</div>
+        <div class="step-desc">Input revenue, expenses, cash position, and any liabilities or operational issues. Simple, structured forms. Takes minutes.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">03 /</div>
+        <div class="step-icon">
+          <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+        <div class="step-title">Investors see everything</div>
+        <div class="step-desc">Your investors get notified instantly and access the full dashboard — anytime, on web or mobile. Read-only, always.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- METRICS -->
+<section class="section" style="padding: 60px 0;">
+  <div class="wrap">
+    <div class="metrics reveal">
+      <div class="metric">
+        <div class="metric-val">2<span class="g">.</span></div>
+        <div class="metric-label">Actor types</div>
+        <div class="metric-desc">Owner and investor — one platform for both.</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val"><span class="g">1</span></div>
+        <div class="metric-label">Source of truth</div>
+        <div class="metric-desc">Same data, shared view. No more version confusion.</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val">0</div>
+        <div class="metric-label">Surprises</div>
+        <div class="metric-desc">Overdue liabilities notify investors automatically.</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val"><span class="g">∞</span></div>
+        <div class="metric-label">Trust built</div>
+        <div class="metric-desc">Transparency compounds. Every month matters.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" id="features">
+  <div class="wrap">
+    <div class="section-tag reveal">02 — Features</div>
+    <h2 class="section-title reveal">Everything needed, <span class="dim">nothing extra.</span></h2>
+    <p class="section-sub reveal">Built for Indonesian SMEs. Designed for the investor relationship that matters most — the one you already have.</p>
+    <div class="features reveal">
+      <div class="feat">
+        <div class="feat-glow"></div>
+        <div class="feat-tag">Financial</div>
+        <div class="feat-title">Monthly snapshots</div>
+        <div class="feat-desc">Revenue, expenses, and cash position posted once a month. Investors see the full history as a clean chart — no emailed spreadsheets.</div>
+      </div>
+      <div class="feat">
+        <div class="feat-glow"></div>
+        <div class="feat-tag">Liabilities</div>
+        <div class="feat-title">Loan & debt tracking</div>
+        <div class="feat-desc">Log every loan with creditor, amount, and due date. Overdue status triggers instant investor notification. Nothing hidden.</div>
+      </div>
+      <div class="feat">
+        <div class="feat-glow"></div>
+        <div class="feat-tag">Transparency</div>
+        <div class="feat-title">Operational flags</div>
+        <div class="feat-desc">Proactively flag cash flow risks, staffing issues, or supply chain problems. High-severity flags alert investors immediately.</div>
+      </div>
+      <div class="feat">
+        <div class="feat-glow"></div>
+        <div class="feat-tag">Access control</div>
+        <div class="feat-title">Invite with control</div>
+        <div class="feat-desc">Invite investors by email with a secure token link. Set read-only or full-view access per investor. Revoke at any time.</div>
+      </div>
+      <div class="feat">
+        <div class="feat-glow"></div>
+        <div class="feat-tag">Ownership</div>
+        <div class="feat-title">Equity summary</div>
+        <div class="feat-desc">Every investor sees their equity percentage and the full co-investor list. Clear, honest, always current.</div>
+      </div>
+      <div class="feat">
+        <div class="feat-glow"></div>
+        <div class="feat-tag">Notifications</div>
+        <div class="feat-title">Instant alerts</div>
+        <div class="feat-desc">Email and mobile push when you post a snapshot, mark a liability overdue, or raise a high-severity flag. No polling required.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROLES -->
+<section class="section" id="roles">
+  <div class="wrap">
+    <div class="section-tag reveal">03 — Built for both sides</div>
+    <h2 class="section-title reveal">One platform, <span class="dim">two perspectives.</span></h2>
+    <p class="section-sub reveal">Whether you own the business or funded it — Rekana works for you.</p>
+    <div class="roles reveal">
+      <div class="role-card">
+        <div class="role-stripe"></div>
+        <div class="role-eyebrow">Business owner</div>
+        <div class="role-title">You run<br>the <span class="g">business.</span></div>
+        <ul class="role-list">
+          <li>Register your PT and set up your company profile in minutes</li>
+          <li>Post monthly financials with a simple, structured form</li>
+          <li>Log loans and liabilities — active, settled, or overdue</li>
+          <li>Flag operational issues before they become crises</li>
+          <li>Invite investors and control exactly what they see</li>
+          <li>Build investor trust without a weekly phone call</li>
+        </ul>
+      </div>
+      <div class="role-card investor">
+        <div class="role-stripe"></div>
+        <div class="role-eyebrow">Investor</div>
+        <div class="role-title">You watch<br>it <span class="g">grow.</span></div>
+        <ul class="role-list">
+          <li>Get notified the moment the owner posts a new update</li>
+          <li>View revenue, expenses, and cash position at a glance</li>
+          <li>See all active and overdue liabilities — nothing hidden</li>
+          <li>Know your equity percentage and who else is invested</li>
+          <li>View the business from web or mobile, anytime</li>
+          <li>Read-only access — you observe, never interfere</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="wrap">
+    <div class="cta-box reveal">
+      <div class="cta-glow"></div>
+      <div class="cta-inner">
+        <div>
+          <h2 class="cta-title">Build <span class="g">real trust</span><br>with your investors.</h2>
+          <p class="cta-desc">Rekana is currently in development for the Indonesian market. Join the early access list and be the first to use it when we launch.</p>
+        </div>
+        <div class="cta-right">
+          <a href="#" class="btn-primary">Join early access</a>
+          <div class="cta-note">Indonesia · Web + Mobile · Free during beta</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="footer-inner">
+      <div class="footer-logo"><span class="dot"></span>rekana</div>
+      <div class="footer-copy">© 2025 Rekana. Built in Indonesia.</div>
+      <div class="footer-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Scroll reveal
+const obs = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), 0);
+      obs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// Stagger grid children
+document.querySelectorAll('.steps, .features, .roles, .metrics').forEach(grid => {
+  const children = grid.querySelectorAll('.step, .feat, .role-card, .metric');
+  children.forEach((el, i) => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(14px)';
+    el.style.transition = `opacity 0.55s ease ${i * 0.07}s, transform 0.55s ease ${i * 0.07}s, background 0.2s`;
+    const co = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.style.opacity = '1';
+          e.target.style.transform = 'translateY(0)';
+          co.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    co.observe(el);
+  });
+});
+</script>
+</body>
+</html>
